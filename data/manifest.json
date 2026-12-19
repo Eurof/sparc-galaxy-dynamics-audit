@@ -1,0 +1,65 @@
+{
+  "source_mirror": "https://zenodo.org/api/records/21430080/files/cri_a0_reproducibility_v1%20(1).zip/content",
+  "zenodo_doi": "10.5281/zenodo.21430080",
+  "archive_key": "cri_a0_reproducibility_v1 (1).zip",
+  "archive_bytes": 2724844,
+  "archive_md5": "a0eade501c58fff8fa97b4e4f17bcf45",
+  "archive_sha256": "381bd44b5eb238b1f069cde946f15a5d88f18490714511c2752535fb8f3c1f65",
+  "files": {
+    "SPARC_Lelli2016c.mrt": {
+      "archive_path": "cri_a0_reproducibility_v1/data/sparc_table1.mrt",
+      "bytes": 28259,
+      "sha256": "5aa0501f6b0d881fa579030e315e7b5b6ef561a5bd3a07472f9929c7e5728243"
+    },
+    "MassModels_Lelli2016c.mrt": {
+      "archive_path": "cri_a0_reproducibility_v1/data/MassModels_Lelli2016c.mrt",
+      "bytes": 269518,
+      "sha256": "9108994b12cc401b94a1768beca61c53ec354779385c9c9cc571049f3043244c"
+    },
+    "BTFR_Lelli2019.mrt": {
+      "archive_path": "cri_a0_reproducibility_v1/data/BTFR_Lelli2019.mrt.txt",
+      "bytes": 20360,
+      "sha256": "a9b5776f6812398abcec32c21c6c53e5d0bd88c22a708c9f875e49bd12a3a66f"
+    },
+    "sparc_coords.tsv": {
+      "archive_path": "cri_a0_reproducibility_v1/data/sparc_coords.tsv",
+      "bytes": 7983,
+      "sha256": "f2c97f2e8b686c6a84d08cd57bc11ea4fd5d1d60bc9d5b2f0fc02885eedacdac"
+    },
+    "2mrs.tsv": {
+      "archive_path": "cri_a0_reproducibility_v1/data/2mrs.tsv",
+      "bytes": 1468539,
+      "sha256": "1d99666e1087f436695b73d26193f94829483521797aa051cd43e58175fcd814"
+    },
+    "tully2015_groups.tsv": {
+      "archive_path": "cri_a0_reproducibility_v1/data/tully2015_groups.tsv",
+      "bytes": 1888140,
+      "sha256": "5849ef16fc2a8404313d75e549d0cfe5ca3bb24cb1a28f3fdafc26b14ef6f1e0"
+    },
+    "tully2015_members.tsv": {
+      "archive_path": "cri_a0_reproducibility_v1/data/tully2015_members.tsv",
+      "bytes": 1939127,
+      "sha256": "c7b71d6730ddb1d2b7886f58fa49ce4e19322b29707731e15820a9212e8bc714"
+    }
+  },
+  "rotmod_count": 175,
+  "rotmod_sha256_digest": "26798a1c30b5b6ed7bd1db1d19d4c01d83fb1c9c97a997d8fcc58d7dba427020",
+  "vizier_cross_check": {
+    "vizier_J_AJ_152_157_index.html": {
+      "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/152/157",
+      "status": 200,
+      "bytes": 10370,
+      "sha256": "58c2a803f18a48173d9cafa6a0a03af1a0081e18f9a44b721274af9182bba47c"
+    },
+    "vizier_J_AJ_152_157_table1.tsv": {
+      "url": "https://cdsarc.cds.unistra.fr/viz-bin/nph-Cat/tsv?J/AJ/152/157/table1",
+      "status": 404,
+      "bytes": 4245
+    },
+    "vizier_J_AJ_152_157_table2.tsv": {
+      "url": "https://cdsarc.cds.unistra.fr/viz-bin/nph-Cat/tsv?J/AJ/152/157/table2",
+      "status": 404,
+      "bytes": 4245
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Python & virtual environment
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.env
+
+# Optional: uncomment if you prefer not to commit large raw catalogs or audit logs
+# data/2mrs.tsv
+# data/tully2015_groups.tsv
+# data/tully2015_members.tsv
+# results/mcmc_point_residuals.csv

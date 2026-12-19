@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VIZIER Catalogue Viewer</title>
+<style>
+body {
+  font-family: "Times New Roman", Times, serif;
+  margin: 20px;
+  background: #fff;
+  color: #000;
+}
+a { color: #0000EE; }
+a:visited { color: #551A8B; }
+h1 { font-size: 1.6em; }
+h2 { font-size: 1.3em; margin: 0.3em 0; }
+h3 { font-size: 1.1em; margin-top: 1.2em; }
+h4 { font-size: 1em; margin-top: 1em; }
+fieldset {
+  border: 1px solid #999;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  max-width: 600px;
+}
+legend { font-weight: bold; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+}
+td, th {
+  border: 1px solid #ccc;
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #f0f0f0; }
+.mono { font-family: "Courier New", Courier, monospace; }
+label { font-weight: bold; }
+#status { margin: 10px 0; }
+hr { margin: 16px 0; }
+.kw { display: inline-block; border: 1px solid #999; padding: 1px 6px; margin: 2px; font-size: 0.95em; }
+
+#catHeader {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  background: #f9f9f9;
+}
+#catHeader .cat-id {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1.1em;
+  font-weight: bold;
+}
+#catHeader .cat-title {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+#twoCol {
+  width: 100%;
+}
+#twoCol td {
+  vertical-align: top;
+  border: none;
+  padding: 0;
+}
+#colLeft {
+  width: 38%;
+  padding-right: 30px;
+}
+#colRight {
+  width: 62%;
+  padding-left: 30px;
+}
+.box {
+  border: 1px solid #999;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  margin-left: 16px;
+  background: #f9f9f9;
+}
+.box h3 {
+  margin-top: 0;
+}
+.content{display: flex; gap:20px}
+.column{flex: 1;}
+</style>
+</head>
+<body>
+
+<h1>VIZIER Catalogue Viewer</h1>
+
+<fieldset>
+  <legend>Search</legend>
+  <form id="searchForm">
+    <label for="catId">Catalogue ID:</label>
+    <input type="text" id="catId" name="catId" size="30" placeholder="e.g. I/283A">
+    <input type="submit" value="Query">
+  </form>
+</fieldset>
+
+<p id="status"></p>
+<div id="results"></div>
+
+<script>
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function joinLines(arr) {
+  if (!arr || !arr.length) return '';
+  return arr.map(function(l) { return esc(l); }).join('<br>');
+}
+
+function renderTable(doc) {
+  var html = '';
+  (doc.tables || []).forEach(function(t) {
+    html += '<h4>Table: <span class="mono">' + esc(t.name) + '</span></h4>';
+    if (t.desc) html += '<p>' + esc(t.desc) + '</p>';
+    if (t.columns && t.columns.length) {
+      html += '<table><tr><th>Column</th><th>Description</th></tr>';
+      t.columns.forEach(function(c) {
+        html += '<tr><td class="mono">' + esc(c.name) + '</td><td>' + esc(c.desc || '') + '</td></tr>';
+      });
+      html += '</table>';
+    }
+  });
+  return html;
+}
+
+function render(doc) {
+  var header = '';
+  var left = '';
+  var right = '';
+  var tables = '';
+
+  // --- Header: ID + Title ---
+  header += '<div class="content"><div class="column">';
+  if (doc.id) header += '<div class="cat-id">' + esc(doc.id) + ' &nbsp; <a href="/viz-bin/VizieR?-source=' + encodeURIComponent(doc.id) + '">View data in VizieR</a></div>';
+  if (doc.title_cds) header += '<div class="cat-title">' + esc(doc.title_cds) + '</div>';
+  header += '</div><div class="column"><img src="/vizier/vizier.png"/></div>';
+  header += '</div>';
+
+  // --- LEFT COLUMN: metadata ---
+
+  // Identity
+  if (doc.title_pub) left += '<p><b>Title (Pub):</b> ' + esc(doc.title_pub) + '</p>';
+  if (doc.alias) left += '<p><b>Alias:</b> ' + esc(doc.alias) + '</p>';
+  if (doc.year) left += '<p><b>Year:</b> ' + esc(doc.year) + '</p>';
+  if (doc.type && doc.type.length) left += '<p><b>Type:</b> ' + doc.type.map(esc).join(', ') + '</p>';
+  if (doc.records) left += '<p><b>Records:</b> ' + esc(doc.records) + '</p>';
+  if (doc.data_access) left += '<p><b>Data Access:</b> ' + esc(doc.data_access) + '</p>';
+  if (doc.catid !== undefined) left += '<p><b>CatID:</b> ' + esc(doc.catid) + '</p>';
+
+  // Authors
+  var hasAuthors = doc.author || (doc.authors_details && doc.authors_details.length);
+  if (hasAuthors) {
+    if (doc.author) left += '<p><b>Author:</b> ' + esc(doc.author) + '</p>';
+    if (doc.authors_details && doc.authors_details.length) {
+      left += '<table><tr><th>Name</th><th>Affiliations</th></tr>';
+      doc.authors_details.forEach(function(a) {
+        var affs = (a.affiliations || []).map(esc).join('<br>');
+        left += '<tr><td>' + esc(a.name) + '</td><td>' + affs + '</td></tr>';
+      });
+      left += '</table>';
+    }
+  }
+
+  // References
+  var hasRefs = (doc.bibcode && doc.bibcode.length) || (doc.ref_biblio && doc.ref_biblio.length) ||
+                (doc.doi && doc.doi.length) || (doc.doi_pub && doc.doi_pub.length) ||
+                doc.doi_cds || (doc.doi_ori && doc.doi_ori.length);
+  if (hasRefs) {
+    if (doc.bibcode && doc.bibcode.length) left += '<p><b>Bibcode:</b> ' + doc.bibcode.map(function(b){return '<span class="mono">'+esc(b)+'</span>';}).join(', ') + '</p>';
+    if (doc.ref_biblio && doc.ref_biblio.length) left += '<p><b>Ref Biblio:</b> ' + doc.ref_biblio.map(esc).join(', ') + '</p>';
+    if (doc.doi && doc.doi.length) left += '<p><b>DOI:</b> ' + doc.doi.map(function(d){return '<a href="https://doi.org/'+esc(d)+'" class="mono">'+esc(d)+'</a>';}).join(', ') + '</p>';
+    if (doc.doi_pub && doc.doi_pub.length) left += '<p><b>DOI (Pub):</b> ' + doc.doi_pub.map(function(d){return '<a href="https://doi.org/'+esc(d)+'" class="mono">'+esc(d)+'</a>';}).join(', ') + '</p>';
+    if (doc.doi_cds) left += '<p><b>DOI (CDS):</b> <a href="https://doi.org/'+esc(doc.doi_cds)+'" class="mono">'+esc(doc.doi_cds)+'</a></p>';
+    if (doc.doi_ori && doc.doi_ori.length) left += '<p><b>DOI (Original):</b> ' + doc.doi_ori.map(esc).join('<br>') + '</p>';
+  }
+
+  // Keywords + UAT
+  var hasKw = (doc.keyword && doc.keyword.length) || (doc.keyword_cds && doc.keyword_cds.length) || doc.keyword_pub || (doc.uat && doc.uat.length);
+  if (hasKw) {
+    if (doc.keyword && doc.keyword.length) left += '<p><b>Keyword:</b> ' + doc.keyword.map(function(k){return '<span class="kw">'+esc(k)+'</span>';}).join(' ') + '</p>';
+    if (doc.keyword_cds && doc.keyword_cds.length) left += '<p><b>Keyword (CDS):</b> ' + doc.keyword_cds.map(function(k){return '<span class="kw">'+esc(k)+'</span>';}).join(' ') + '</p>';
+    if (doc.keyword_pub) left += '<p><b>Keyword (Pub):</b> ' + esc(doc.keyword_pub) + '</p>';
+    if (doc.uat && doc.uat.length) left += '<p><b>UAT:</b> ' + doc.uat.map(function(u){return '<span class="kw">'+esc(u)+'</span>';}).join(' ') + '</p>';
+  }
+
+  // Dates
+  var dateRows = [];
+  if (doc.archive_date_creation) dateRows.push(['Created', esc(doc.archive_date_creation)]);
+  if (doc.archive_date_update) dateRows.push(['Updated', esc(doc.archive_date_update)]);
+  if (doc.vizier_date_update) dateRows.push(['VIZIER Update', esc(doc.vizier_date_update)]);
+  if (dateRows.length) {
+    left += '<table>';
+    dateRows.forEach(function(r) { left += '<tr><th style="width:140px">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; });
+    left += '</table>';
+  }
+
+  // People
+  var hasPeople = doc.curator || doc.ack || (doc.orcid_pub && doc.orcid_pub.length);
+  if (hasPeople) {
+    if (doc.curator) left += '<p><b>Curator:</b> ' + esc(doc.curator) + '</p>';
+    if (doc.ack) left += '<p><b>Acknowledgment:</b> ' + esc(doc.ack) + '</p>';
+    if (doc.orcid_pub && doc.orcid_pub.length) left += '<p><b>ORCID:</b> ' + doc.orcid_pub.map(function(o){return '<span class="mono">'+esc(o)+'</span>';}).join(', ') + '</p>';
+  }
+
+  // Context
+  var hasCtx = doc.mission || (doc.object && doc.object.length) || (doc.see_also && doc.see_also.length) || doc.license;
+  if (hasCtx) {
+    if (doc.mission) left += '<p><b>Mission:</b> ' + esc(doc.mission) + '</p>';
+    if (doc.object && doc.object.length) left += '<p><b>Object:</b> ' + doc.object.map(esc).join('<br>') + '</p>';
+    if (doc.see_also && doc.see_also.length) left += '<p><b>See Also:</b><br>' + doc.see_also.map(esc).join('<br>') + '</p>';
+    if (doc.license) left += '<p><b>License:</b> ' + esc(doc.license) + '</p>';
+  }
+
+  // --- RIGHT COLUMN: abstract + description ---
+  if (doc.abstract && doc.abstract.length) {
+    right += '<div class="box"><h3>Abstract</h3><p>' + joinLines(doc.abstract) + '</p></div>';
+  }
+  if (doc.description && doc.description.length) {
+    right += '<div class="box"><h3>Description</h3><p>' + joinLines(doc.description) + '</p></div>';
+  }
+
+  // --- Tables at the end ---
+  if (doc.tables && doc.tables.length) {
+    tables = '<h3>Tables</h3>' + renderTable(doc);
+  }
+
+  var html = '';
+  if (header) html += '<div id="catHeader">' + header + '</div>';
+  html += '<table id="twoCol"><tr><td id="colLeft"><div class="box">' + left + '</div></td><td id="colRight">' + right + '</td></tr></table>';
+  if (tables) html += '<hr>' + tables;
+  return html;
+}
+
+function doSearch(id) {
+  var status = document.getElementById('status');
+  var results = document.getElementById('results');
+
+  if (!id) {
+    status.textContent = 'Please enter a catalogue ID.';
+    return;
+  }
+
+  status.textContent = 'Loading…';
+  results.innerHTML = '';
+
+  var url = '/viz-bin/cat2?q=_id:' + id.replaceAll("/","_").replace("+","%2B") + '&size=1';
+
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) {
+        status.textContent = 'Error: ' + data.error.reason || data.error.type;
+        return;
+      }
+      var hits = data.hits.hits;
+      if (!hits || hits.length === 0) {
+        status.textContent = 'No results found for "' + id + '".';
+        return;
+      }
+      status.textContent = '';
+      results.innerHTML = render(hits[0]._source);
+    })
+    .catch(function(err) {
+      status.textContent = 'Error: ' + err.message;
+    });
+}
+
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var id = document.getElementById('catId').value.trim();
+  doSearch(id);
+});
+
+var params = new URLSearchParams(window.location.search);
+var urlId = params.get('id');
+if (urlId !== null && typeof urlId === 'string' && urlId.trim() !== '') {
+  document.getElementById('catId').value = urlId;
+  doSearch(urlId.trim());
+}
+</script>
+
+</body>
+</html>
